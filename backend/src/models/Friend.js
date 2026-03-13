@@ -12,6 +12,11 @@ const friendSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+    nicknames: {
+      type: Map,
+      of: String,
+      default: {},
+    },
   },
   {
     timestamps: true,

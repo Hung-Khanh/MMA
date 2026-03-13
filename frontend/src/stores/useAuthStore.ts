@@ -5,6 +5,8 @@ import type { AuthState } from "@/types/store";
 import { persist } from "zustand/middleware";
 import { useChatStore } from "./useChatStore";
 
+import { useFriendStore } from "./useFriendStore";
+
 export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
@@ -51,6 +53,7 @@ export const useAuthStore = create<AuthState>()(
 
           await get().fetchMe();
           useChatStore.getState().fetchConversations();
+          useFriendStore.getState().getFriends();
 
           toast.success("Chào mừng bạn quay lại với I-Cool 🎉");
         } catch (error) {

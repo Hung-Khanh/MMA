@@ -1,13 +1,27 @@
-import type { Participant } from "@/types/chat";
+import { cn } from "@/lib/utils";
 import UserAvatar from "./UserAvatar";
 import { Ellipsis } from "lucide-react";
+import type { Participant } from "@/types/chat";
 
 interface GroupChatAvatarProps {
   participants: Participant[];
-  type: "chat" | "sidebar";
+  type: "chat" | "sidebar" | "profile";
+  customAvatarUrl?: string | null;
+  className?: string;
 }
 
-const GroupChatAvatar = ({ participants, type }: GroupChatAvatarProps) => {
+const GroupChatAvatar = ({ participants, type, customAvatarUrl, className }: GroupChatAvatarProps) => {
+  if (customAvatarUrl) {
+    return (
+      <UserAvatar
+        type={type}
+        name="Group"
+        avatarUrl={customAvatarUrl}
+        className={className}
+      />
+    );
+  }
+
   const avatars = [];
   const limit = Math.min(participants.length, 4);
 
@@ -24,7 +38,7 @@ const GroupChatAvatar = ({ participants, type }: GroupChatAvatarProps) => {
   }
 
   return (
-    <div className="relative flex -space-x-2 *:data-[slot=avatar]:ring-background *:data-[slot=avatar]:ring-2">
+    <div className={cn("relative flex -space-x-2 *:data-[slot=avatar]:ring-background *:data-[slot=avatar]:ring-2", className)}>
       {avatars}
 
       {/* nếu nhiều hơn 4 avatar thì render dấu ... */}

@@ -4,6 +4,13 @@ import type { Conversation } from "@/types/chat";
 import ChatCard from "./ChatCard";
 import UnreadCountBadge from "./UnreadCountBadge";
 import GroupChatAvatar from "./GroupChatAvatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { MoreHorizontal, Trash2 } from "lucide-react";
 
 const GroupChatCard = ({ convo }: { convo: Conversation }) => {
   const { user } = useAuthStore();
@@ -18,6 +25,12 @@ const GroupChatCard = ({ convo }: { convo: Conversation }) => {
     setActiveConversation(id);
     if (!messages[id]) {
       await fetchMessages();
+    }
+  };
+
+  const handleDeleteConversation = async () => {
+    if (window.confirm("Bạn có chắc chắn muốn rời và xóa nhóm chat này khỏi danh sách?")) {
+      await useChatStore.getState().deleteConversation(convo._id);
     }
   };
 
@@ -39,6 +52,7 @@ const GroupChatCard = ({ convo }: { convo: Conversation }) => {
           <GroupChatAvatar
             participants={convo.participants}
             type="chat"
+            customAvatarUrl={convo.group?.avatarUrl}
           />
         </>
       }
@@ -46,6 +60,24 @@ const GroupChatCard = ({ convo }: { convo: Conversation }) => {
         <p className="text-sm truncate text-muted-foreground">
           {convo.participants.length} thành viên
         </p>
+      }
+      actionMenu={
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="outline-none focus:outline-none ring-0">
+              <MoreHorizontal className="size-4 text-muted-foreground hover:text-foreground hover:size-5 transition-smooth" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48 z-50">
+            <DropdownMenuItem 
+              className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+              onClick={handleDeleteConversation}
+            >
+              <Trash2 className="mr-2 size-4" />
+              <span>Xóa hội thoại (Rời nhóm)</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       }
     />
   );

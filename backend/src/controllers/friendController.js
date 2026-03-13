@@ -1,6 +1,7 @@
 import Friend from "../models/Friend.js";
 import User from "../models/User.js";
 import FriendRequest from "../models/FriendRequest.js";
+import { io } from "../socket/index.js";
 
 export const sendFriendRequest = async (req, res) => {
   try {
@@ -51,6 +52,8 @@ export const sendFriendRequest = async (req, res) => {
       message,
     });
 
+    io.to(to.toString()).emit("friend-request-received", request);
+
     return res
       .status(201)
       .json({ message: "Gửi lời mời kết bạn thành công", request });
@@ -87,6 +90,12 @@ export const acceptFriendRequest = async (req, res) => {
     const from = await User.findById(request.from)
       .select("_id displayName avatarUrl")
       .lean();
+
+    const currentUser = await User.findById(userId).select("_id displayName avatarUrl username").lean();
+
+    io.to(request.from.toString()).emit("friend-request-accepted", {
+      newFriend: currentUser
+    });
 
     return res.status(200).json({
       message: "Chấp nhận lời mời kết bạn thành công",
@@ -150,9 +159,18 @@ export const getAllFriends = async (req, res) => {
       return res.status(200).json({ friends: [] });
     }
 
-    const friends = friendships.map((f) =>
-      f.userA._id.toString() === userId.toString() ? f.userB : f.userA
-    );
+    const friends = friendships.map((f) => {
+      const friendUser =
+        f.userA._id.toString() === userId.toString() ? f.userB : f.userA;
+
+      // nicknames is already a plain object due to .lean()
+      const nicknames = f.nicknames || {};
+
+      return {
+        ...friendUser,
+        nicknames,
+      };
+    });
 
     return res.status(200).json({ friends });
   } catch (error) {
@@ -175,6 +193,70 @@ export const getFriendRequests = async (req, res) => {
     res.status(200).json({ sent, received });
   } catch (error) {
     console.error("Lỗi khi lấy danh sách yêu cầu kết bạn", error);
+    return res.status(500).json({ message: "Lỗi hệ thống" });
+  }
+};
+
+export const unfriend = async (req, res) => {
+  try {
+    const { friendId } = req.params;
+    const userId = req.user._id.toString();
+
+    let userA = userId;
+    let userB = friendId;
+
+    if (userA > userB) {
+      [userA, userB] = [userB, userA];
+    }
+
+    const friend = await Friend.findOneAndDelete({ userA, userB });
+
+    if (!friend) {
+      return res.status(404).json({ message: "Hai người không phải là bạn bè" });
+    }
+
+    io.to(friendId.toString()).emit("friend-removed", { friendId: userId });
+
+    return res.status(200).json({ message: "Hủy kết bạn thành công" });
+  } catch (error) {
+    console.error("Lỗi khi hủy kết bạn", error);
+    return res.status(500).json({ message: "Lỗi hệ thống" });
+  }
+};
+
+export const setNickname = async (req, res) => {
+  try {
+    const { friendId } = req.params;
+    const { nickname } = req.body;
+    const userId = req.user._id.toString();
+
+    let userA = userId;
+    let userB = friendId;
+
+    if (userA > userB) {
+      [userA, userB] = [userB, userA];
+    }
+
+    const friend = await Friend.findOne({ userA, userB });
+
+    if (!friend) {
+      return res.status(404).json({ message: "Hai người không phải là bạn bè" });
+    }
+
+    if (!nickname) {
+      friend.nicknames.delete(userId);
+    } else {
+      friend.nicknames.set(userId, nickname);
+    }
+
+    await friend.save();
+
+    return res.status(200).json({ 
+      message: "Cập nhật biệt danh thành công",
+      nicknames: friend.nicknames 
+    });
+  } catch (error) {
+    console.error("Lỗi khi đặt biệt danh", error);
     return res.status(500).json({ message: "Lỗi hệ thống" });
   }
 };

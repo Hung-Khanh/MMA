@@ -65,3 +65,48 @@ export const uploadAvatar = async (req, res) => {
     return res.status(500).json({ message: "Upload failed" });
   }
 };
+
+export const updateProfile = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { displayName, bio, phone } = req.body;
+
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      {
+        displayName,
+        bio,
+        phone,
+      },
+      {
+        new: true,
+        runValidators: true,
+      }
+    ).select("-hashedPassword");
+
+    if (!updatedUser) {
+      return res.status(404).json({ message: "Không tìm thấy người dùng" });
+    }
+
+    return res.status(200).json({ user: updatedUser });
+  } catch (error) {
+    console.error("Lỗi khi cập nhật profile", error);
+    return res.status(500).json({ message: "Cập nhật thất bại" });
+  }
+};
+export const getUserProfile = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    const user = await User.findById(userId).select("-hashedPassword");
+
+    if (!user) {
+      return res.status(404).json({ message: "Không tìm thấy người dùng" });
+    }
+
+    return res.status(200).json({ user });
+  } catch (error) {
+    console.error("Lỗi khi lấy thông tin người dùng", error);
+    return res.status(500).json({ message: "Lỗi hệ thống" });
+  }
+};

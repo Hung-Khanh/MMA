@@ -11,6 +11,8 @@ interface ChatCardProps {
   unreadCount?: number;
   leftSection: React.ReactNode;
   subtitle: React.ReactNode;
+  actionMenu?: React.ReactNode;
+  onAvatarClick?: () => void;
 }
 
 const ChatCard = ({
@@ -22,6 +24,8 @@ const ChatCard = ({
   unreadCount,
   leftSection,
   subtitle,
+  actionMenu,
+  onAvatarClick,
 }: ChatCardProps) => {
   return (
     <Card
@@ -34,7 +38,15 @@ const ChatCard = ({
       onClick={() => onSelect(convoId)}
     >
       <div className="flex items-center gap-3">
-        <div className="relative">{leftSection}</div>
+        <div 
+          className="relative cursor-pointer hover:opacity-80 transition-opacity"
+          onClick={(e) => {
+            e.stopPropagation();
+            onAvatarClick?.();
+          }}
+        >
+          {leftSection}
+        </div>
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between mb-1">
@@ -54,7 +66,13 @@ const ChatCard = ({
 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1 flex-1 min-w-0">{subtitle}</div>
-            <MoreHorizontal className="size-4 text-muted-foreground opacity-0 group-hover:opacity-100 hover:size-5 transition-smooth" />
+            {actionMenu ? (
+              <div onClick={(e) => e.stopPropagation()} className="opacity-0 group-hover:opacity-100 transition-smooth">
+                {actionMenu}
+              </div>
+            ) : (
+              <MoreHorizontal className="size-4 text-muted-foreground opacity-0 group-hover:opacity-100 hover:size-5 transition-smooth" />
+            )}
           </div>
         </div>
       </div>

@@ -29,7 +29,7 @@ const ProfileDialog = ({ open, setOpen }: ProfileDialogProps) => {
               </DialogTitle>
             </DialogHeader>
 
-            <ProfileCard user={user} />
+            <ProfileCard user={user} isOwnProfile={true} />
 
             <Tabs
               defaultValue="personal"

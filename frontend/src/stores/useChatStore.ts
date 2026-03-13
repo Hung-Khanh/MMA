@@ -14,8 +14,10 @@ export const useChatStore = create<ChatState>()(
       convoLoading: false, // convo loading
       messageLoading: false,
       loading: false,
+      isGroupProfileOpen: false,
 
       setActiveConversation: (id) => set({ activeConversationId: id }),
+      setIsGroupProfileOpen: (isOpen) => set({ isGroupProfileOpen: isOpen }),
       reset: () => {
         set({
           conversations: [],
@@ -227,6 +229,112 @@ export const useChatStore = create<ChatState>()(
           console.error("Lỗi xảy ra khi gọi createConversation trong store", error);
         } finally {
           set({ loading: false });
+        }
+      },
+      deleteConversation: async (conversationId) => {
+        try {
+          await chatService.deleteConversation(conversationId);
+          set((state) => {
+            // Remove cached messages for this conversation
+            const updatedMessages = { ...state.messages };
+            delete updatedMessages[conversationId];
+
+            return {
+              conversations: state.conversations.filter((c) => c._id !== conversationId),
+              activeConversationId:
+                state.activeConversationId === conversationId ? null : state.activeConversationId,
+              messages: updatedMessages,
+            };
+          });
+        } catch (error) {
+          console.error("Lỗi khi xóa conversation", error);
+        }
+      },
+      deleteMessage: async (messageId, conversationId) => {
+        try {
+          await chatService.deleteMessage(messageId);
+          set((state) => {
+            const convoItems = state.messages[conversationId]?.items ?? [];
+            return {
+              messages: {
+                ...state.messages,
+                [conversationId]: {
+                  ...state.messages[conversationId],
+                  items: convoItems.filter((m) => m._id !== messageId),
+                },
+              },
+            };
+          });
+        } catch (error) {
+          console.error("Lỗi khi xóa message", error);
+        }
+      },
+      reactToMessage: async (messageId, conversationId, emoji) => {
+        try {
+          const { reactions } = await chatService.reactToMessage(messageId, emoji);
+          set((state) => {
+            const convoItems = state.messages[conversationId]?.items ?? [];
+            return {
+              messages: {
+                ...state.messages,
+                [conversationId]: {
+                  ...state.messages[conversationId],
+                  items: convoItems.map((m) => 
+                    m._id === messageId ? { ...m, reactions } : m
+                  ),
+                },
+              },
+            };
+          });
+        } catch (error) {
+          console.error("Lỗi khi react vào message", error);
+        }
+      },
+      recallMessage: async (messageId, conversationId) => {
+        try {
+          await chatService.recallMessage(messageId);
+          set((state) => {
+            const convoItems = state.messages[conversationId]?.items ?? [];
+            return {
+              messages: {
+                ...state.messages,
+                [conversationId]: {
+                  ...state.messages[conversationId],
+                  items: convoItems.filter((m) => m._id !== messageId),
+                },
+              },
+            };
+          });
+        } catch (error) {
+          console.error("Lỗi khi thu hồi message", error);
+        }
+      },
+      updateGroupInfo: async (conversationId: string, data: { name?: string; avatarUrl?: string | null; description?: string | null }) => {
+        try {
+          const updatedConvo = await chatService.updateGroupInfo(conversationId, data);
+          get().updateConversation(updatedConvo);
+        } catch (error) {
+          console.error("Lỗi khi cập nhật nhóm", error);
+        }
+      },
+      uploadGroupAvatar: async (conversationId: string, formData: FormData) => {
+        try {
+          const updatedConvo = await chatService.uploadGroupAvatar(conversationId, formData);
+          get().updateConversation(updatedConvo);
+        } catch (error) {
+          console.error("Lỗi khi upload group avatar", error);
+        }
+      },
+      leaveGroup: async (conversationId: string) => {
+        try {
+          await chatService.leaveGroup(conversationId);
+          set((state) => ({
+            conversations: state.conversations.filter((c) => c._id !== conversationId),
+            activeConversationId:
+              state.activeConversationId === conversationId ? null : state.activeConversationId,
+          }));
+        } catch (error) {
+          console.error("Lỗi khi rời nhóm", error);
         }
       },
     }),

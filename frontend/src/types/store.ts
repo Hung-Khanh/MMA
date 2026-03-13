@@ -61,7 +61,7 @@ export interface ChatState {
   // add message
   addMessage: (message: Message) => Promise<void>;
   // update convo
-  updateConversation: (conversation: unknown) => void;
+  updateConversation: (conversation: Partial<Conversation> & { _id: string }) => void;
   markAsSeen: () => Promise<void>;
   addConvo: (convo: Conversation) => void;
   createConversation: (
@@ -69,6 +69,19 @@ export interface ChatState {
     name: string,
     memberIds: string[]
   ) => Promise<void>;
+  deleteConversation: (conversationId: string) => Promise<void>;
+  deleteMessage: (messageId: string, conversationId: string) => Promise<void>;
+  reactToMessage: (messageId: string, conversationId: string, emoji: string) => Promise<void>;
+  recallMessage: (messageId: string, conversationId: string) => Promise<void>;
+  updateGroupInfo: (
+    conversationId: string,
+    data: { name?: string; avatarUrl?: string | null; description?: string | null }
+  ) => Promise<void>;
+  uploadGroupAvatar: (conversationId: string, formData: FormData) => Promise<void>;
+  leaveGroup: (conversationId: string) => Promise<void>;
+
+  isGroupProfileOpen: boolean;
+  setIsGroupProfileOpen: (isOpen: boolean) => void;
 }
 
 export interface SocketState {
@@ -89,8 +102,17 @@ export interface FriendState {
   acceptRequest: (requestId: string) => Promise<void>;
   declineRequest: (requestId: string) => Promise<void>;
   getFriends: () => Promise<void>;
+  unfriend: (friendId: string) => Promise<void>;
+  setNickname: (friendId: string, nickname: string) => Promise<void>;
 }
 
 export interface UserState {
+  selectedUserProfile: User | null;
+  isProfileLoading: boolean;
+  isFriendProfileOpen: boolean;
   updateAvatarUrl: (formData: FormData) => Promise<void>;
+  updateProfile: (data: { displayName?: string; bio?: string; phone?: string }) => Promise<void>;
+  fetchUserProfile: (userId: string) => Promise<void>;
+  clearSelectedProfile: () => void;
+  setIsFriendProfileOpen: (open: boolean) => void;
 }

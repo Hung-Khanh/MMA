@@ -12,4 +12,12 @@ export const userService = {
 
     return res.data;
   },
+  updateProfile: async (data: { displayName?: string; bio?: string; phone?: string }) => {
+    const res = await api.put("/users/update", data);
+    return res.data.user;
+  },
+  getUserProfile: async (userId: string) => {
+    const res = await api.get(`/users/${userId}`);
+    return res.data.user;
+  },
 };

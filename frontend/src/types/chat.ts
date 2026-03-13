@@ -14,6 +14,8 @@ export interface SeenUser {
 export interface Group {
   name: string;
   createdBy: string;
+  avatarUrl?: string | null;
+  description?: string | null;
 }
 
 export interface LastMessage {
@@ -44,6 +46,11 @@ export interface ConversationResponse {
   conversations: Conversation[];
 }
 
+export interface Reaction {
+  userId: Participant;
+  emoji: string;
+}
+
 export interface Message {
   _id: string;
   conversationId: string;
@@ -53,4 +60,5 @@ export interface Message {
   updatedAt?: string | null;
   createdAt: string;
   isOwn?: boolean;
+  reactions?: Reaction[];
 }

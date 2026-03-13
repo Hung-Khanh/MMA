@@ -3,6 +3,8 @@ import {
   authMe,
   searchUserByUsername,
   uploadAvatar,
+  updateProfile,
+  getUserProfile,
 } from "../controllers/userController.js";
 import { upload } from "../middlewares/uploadMiddleware.js";
 
@@ -10,6 +12,8 @@ const router = express.Router();
 
 router.get("/me", authMe);
 router.get("/search", searchUserByUsername);
+router.get("/:userId", getUserProfile);
 router.post("/uploadAvatar", upload.single("file"), uploadAvatar);
+router.put("/update", updateProfile);
 
 export default router;

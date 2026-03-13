@@ -2,7 +2,7 @@ import { friendService } from "@/services/friendService";
 import type { FriendState } from "@/types/store";
 import { create } from "zustand";
 
-export const useFriendStore = create<FriendState>((set, get) => ({
+export const useFriendStore = create<FriendState>((set) => ({
   friends: [],
   loading: false,
   receivedList: [],
@@ -84,6 +84,34 @@ export const useFriendStore = create<FriendState>((set, get) => ({
     } catch (error) {
       console.error("Lỗi xảy ra khi load friends", error);
       set({ friends: [] });
+    } finally {
+      set({ loading: false });
+    }
+  },
+  unfriend: async (friendId) => {
+    try {
+      set({ loading: true });
+      await friendService.unfriend(friendId);
+      set((state) => ({
+        friends: state.friends.filter((f) => f._id !== friendId),
+      }));
+    } catch (error) {
+      console.error("Lỗi xảy ra khi hủy kết bạn", error);
+    } finally {
+      set({ loading: false });
+    }
+  },
+  setNickname: async (friendId, nickname) => {
+    try {
+      set({ loading: true });
+      const { nicknames } = await friendService.setNickname(friendId, nickname);
+      set((state) => ({
+        friends: state.friends.map((f) => 
+          f._id === friendId ? { ...f, nicknames } : f
+        ),
+      }));
+    } catch (error) {
+      console.error("Lỗi xảy ra khi đặt biệt danh", error);
     } finally {
       set({ loading: false });
     }

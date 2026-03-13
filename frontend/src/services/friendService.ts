@@ -42,4 +42,14 @@ export const friendService = {
     const res = await api.get("/friends");
     return res.data.friends;
   },
+
+  async unfriend(friendId: string) {
+    const res = await api.delete(`/friends/${friendId}`);
+    return res.data;
+  },
+
+  async setNickname(friendId: string, nickname: string) {
+    const res = await api.put(`/friends/${friendId}/nickname`, { nickname });
+    return res.data;
+  },
 };

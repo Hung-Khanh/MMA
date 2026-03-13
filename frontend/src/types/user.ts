@@ -15,6 +15,7 @@ export interface Friend {
   username: string;
   displayName: string;
   avatarUrl?: string;
+  nicknames?: Record<string, string>;
 }
 
 export interface FriendRequest {

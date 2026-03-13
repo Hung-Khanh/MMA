@@ -23,11 +23,15 @@ import { useThemeStore } from "@/stores/useThemeStore";
 import { useAuthStore } from "@/stores/useAuthStore";
 import ConversationSkeleton from "../skeleton/ConversationSkeleton";
 import { useChatStore } from "@/stores/useChatStore";
+import { useUserStore } from "@/stores/useUserStore";
+import FriendProfileDialog from "../profile/FriendProfileDialog";
+import GroupProfileDialog from "../chat/GroupProfileDialog";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { isDark, toggleTheme } = useThemeStore();
   const { user } = useAuthStore();
   const { convoLoading } = useChatStore();
+  const { isFriendProfileOpen, setIsFriendProfileOpen } = useUserStore();
 
   return (
     <Sidebar
@@ -101,6 +105,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
       {/* Footer */}
       <SidebarFooter>{user && <NavUser user={user} />}</SidebarFooter>
+
+      <FriendProfileDialog 
+        open={isFriendProfileOpen}
+        onOpenChange={setIsFriendProfileOpen}
+      />
+      <GroupProfileDialog />
     </Sidebar>
   );
 }

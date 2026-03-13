@@ -64,4 +64,44 @@ export const chatService = {
     const res = await api.post("/conversations", { type, name, memberIds });
     return res.data.conversation;
   },
+
+  async deleteConversation(conversationId: string) {
+    const res = await api.delete(`/conversations/${conversationId}`);
+    return res.data;
+  },
+
+  async deleteMessage(messageId: string) {
+    const res = await api.delete(`/messages/${messageId}`);
+    return res.data;
+  },
+
+  async recallMessage(messageId: string) {
+    const res = await api.post(`/messages/${messageId}/recall`);
+    return res.data;
+  },
+
+  async reactToMessage(messageId: string, emoji: string) {
+    const res = await api.post(`/messages/${messageId}/reactions`, { emoji });
+    return res.data;
+  },
+  async updateGroupInfo(
+    conversationId: string, 
+    data: { name?: string; avatarUrl?: string | null; description?: string | null }
+  ) {
+    const res = await api.put(`/conversations/${conversationId}/group`, data);
+    return res.data.conversation;
+  },
+  async uploadGroupAvatar(conversationId: string, formData: FormData) {
+    const res = await api.put(`/conversations/${conversationId}/group/avatar`, formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+    return res.data.conversation;
+  },
+
+  async leaveGroup(conversationId: string) {
+    const res = await api.post(`/conversations/${conversationId}/leave`);
+    return res.data;
+  },
 };

@@ -27,6 +27,15 @@ const groupSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
     },
+    avatarUrl: {
+      type: String,
+      default: null,
+    },
+    description: {
+      type: String,
+      trim: true,
+      default: null,
+    },
   },
   {
     _id: false,
@@ -86,6 +95,12 @@ const conversationSchema = new mongoose.Schema(
       of: Number,
       default: {},
     },
+    deletedBy: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
   },
   {
     timestamps: true,
